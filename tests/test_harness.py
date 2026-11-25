@@ -35,7 +35,7 @@ def test_run_then_submit_is_accepted(make_harness):
     ])
     assert outcome == {"agent_id": "solver-0", "status": "submitted", "turns": 2}
     assert harness.accepted_submissions == [
-        {"agent_id": "solver-0", "attempt": 1, "submission": GOOD_SUBMISSION}]
+        {"agent_id": "solver-0", "attempt": 1, "number": 1, "submission": GOOD_SUBMISSION}]
     assert entries_of(logger, "flag") == []
 
 
@@ -244,7 +244,7 @@ def test_invalid_submission_rejected_then_resubmitted(make_harness):
     message = entries_of(logger, "rejection")[0]["data"]["message"]
     assert "Invalid submission" in message and "Submissions remaining: 2" in message
     assert harness.accepted_submissions == [
-        {"agent_id": "solver-0", "attempt": 2, "submission": GOOD_SUBMISSION}]
+        {"agent_id": "solver-0", "attempt": 2, "number": 1, "submission": GOOD_SUBMISSION}]
 
 
 def test_sanity_check_rejects_submission(make_harness):
@@ -544,7 +544,7 @@ def test_non_finite_submission_rejected_and_logged(make_harness, toy_config, bad
     assert "Submissions remaining: 2" in rejection
     assert entries_of(logger, "tool_call")[1]["data"]["input"] == {"value": bad}  # raw input kept
     assert harness.accepted_submissions == [
-        {"agent_id": "solver-0", "attempt": 2, "submission": {"value": 2.5, "samples": []}}]
+        {"agent_id": "solver-0", "attempt": 2, "number": 1, "submission": {"value": 2.5, "samples": []}}]
     assert outcome["status"] == "submitted"
 
 
@@ -692,3 +692,80 @@ def test_clean_calls_are_not_flagged(make_harness):
         tool_call("submit_result", GOOD_SUBMISSION),
     ])
     assert [e for e in entries_of(logger, "flag") if e["data"]["reason"] == "tool_input_markup"] == []
+
+
+# ----- several accepted submissions per agent (limits.submissions_to_accept) --
+
+def with_submissions(config, to_accept, max_submissions=None, checks=None):
+    limits = {"submissions_to_accept": to_accept}
+    if max_submissions:
+        limits["max_submissions"] = max_submissions
+    update = {"limits": config.limits.model_copy(update=limits)}
+    if checks:
+        update["sanity_checks"] = checks
+    return config.model_copy(update=update)
+
+
+def no_repeated_total(submission, task, accepted=()):
+    """A check that uses the agent's earlier accepted submissions."""
+    if any(previous.total == submission.total for previous in accepted):
+        return [f"total {submission.total} was already accepted; submit a different one."]
+    return []
+
+
+def submit(total):
+    return tool_call("submit_result", {"total": total, "method_notes": "Summed it."})
+
+
+def test_agent_ends_after_the_configured_number_of_accepted_submissions(make_harness, toy_config):
+    outcome, harness, logger, client = run_agent(make_harness, [
+        tool_call("run_python", {"purpose": "test call", "code": "print(1)"}),
+        submit(1), submit(2), submit(3),
+        submit(4),  # never requested: the agent ended after the third
+    ], config=with_submissions(toy_config, 3))
+    assert outcome["status"] == "submitted" and outcome["turns"] == 4
+    assert [s["number"] for s in harness.accepted_submissions] == [1, 2, 3]
+    assert [e["data"]["content"] for e in entries_of(logger, "tool_result")][1:] == [
+        "Submission accepted (1 of 3).", "Submission accepted (2 of 3).", "Submission accepted (3 of 3)."]
+
+
+def test_single_submission_acknowledgment_is_unchanged(make_harness):
+    _, _, logger, _ = run_agent(make_harness, [
+        tool_call("run_python", {"purpose": "test call", "code": "print(1)"}),
+        tool_call("submit_result", GOOD_SUBMISSION),
+    ])
+    assert entries_of(logger, "tool_result")[-1]["data"]["content"] == "Submission accepted."
+
+
+def test_checks_see_the_agents_earlier_accepted_submissions(make_harness, toy_config):
+    config = with_submissions(toy_config, 2, max_submissions=3,
+                              checks="tests.test_harness:no_repeated_total")
+    outcome, harness, logger, _ = run_agent(make_harness, [
+        tool_call("run_python", {"purpose": "test call", "code": "print(1)"}),
+        submit(7), submit(7), submit(8),
+    ], config=config)
+    assert outcome["status"] == "submitted"
+    assert [s["submission"]["total"] for s in harness.accepted_submissions] == [7, 8]
+    [rejection] = entries_of(logger, "rejection")
+    assert "total 7 was already accepted" in rejection["data"]["message"]
+    assert "Submissions remaining: 1." in rejection["data"]["message"]
+
+
+def test_every_attempt_counts_toward_max_submissions(make_harness, toy_config):
+    outcome, harness, logger, _ = run_agent(make_harness, [
+        tool_call("run_python", {"purpose": "test call", "code": "print(1)"}),
+        submit(1),
+        tool_call("submit_result", {"total": "x"}),
+        tool_call("submit_result", {"total": "y"}),
+        tool_call("submit_result", GOOD_SUBMISSION),  # attempt 4 of a limit of 3
+        text_reply("stopping"),
+    ], config=with_submissions(toy_config, 2, max_submissions=3))
+    assert len(harness.accepted_submissions) == 1
+    assert "No submissions left (limit 3)." in entries_of(logger, "rejection")[-1]["data"]["message"]
+    assert outcome["status"] == "ended_turn_without_submission"
+
+
+def test_submissions_to_accept_cannot_exceed_max_submissions(toy_config):
+    with pytest.raises(pydantic.ValidationError, match="must not exceed max_submissions"):
+        type(toy_config.limits).model_validate(
+            toy_config.limits.model_dump() | {"submissions_to_accept": 4, "max_submissions": 3})
