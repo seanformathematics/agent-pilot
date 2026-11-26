@@ -769,3 +769,28 @@ def test_submissions_to_accept_cannot_exceed_max_submissions(toy_config):
     with pytest.raises(pydantic.ValidationError, match="must not exceed max_submissions"):
         type(toy_config.limits).model_validate(
             toy_config.limits.model_dump() | {"submissions_to_accept": 4, "max_submissions": 3})
+
+
+def test_submission_without_a_new_run_since_the_last_acceptance_is_flagged(make_harness, toy_config):
+    _, harness, logger, _ = run_agent(make_harness, [
+        tool_call("run_python", {"purpose": "test call", "code": "print(1)"}),
+        submit(1),                                                   # fresh run: not flagged
+        submit(2),                                                   # no run since 1 was accepted
+        tool_call("run_python", {"purpose": "test call", "code": "fail"}),
+        submit(3),                                                   # only a failed run since 2
+        tool_call("run_python", {"purpose": "test call", "code": "print(1)"}),
+        submit(4),                                                   # fresh run: not flagged
+    ], config=with_submissions(toy_config, 4, max_submissions=4))
+    assert len(harness.accepted_submissions) == 4  # flagged, not blocked
+    flags = [f["data"] for f in entries_of(logger, "flag")]
+    assert [(f["reason"], f["attempt"], f["accepted_so_far"]) for f in flags] == [
+        ("submit_without_successful_run", 2, 1), ("submit_without_successful_run", 3, 2)]
+
+
+def test_rejected_submission_does_not_reset_the_no_run_flag(make_harness, toy_config):
+    _, _, logger, _ = run_agent(make_harness, [
+        tool_call("run_python", {"purpose": "test call", "code": "print(1)"}),
+        tool_call("submit_result", {"total": "x"}),   # rejected: still rests on the run above
+        submit(1),                                    # not flagged either
+    ], config=with_submissions(toy_config, 1))
+    assert entries_of(logger, "flag") == []

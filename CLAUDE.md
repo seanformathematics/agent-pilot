@@ -83,7 +83,7 @@ All tool inputs are Pydantic models; schemas come from `model_json_schema()`; in
 - `submit_result(...)` — generic mechanism; the schema is the experiment's submission model, named in the config (see Experiment interface). Validate, run experiment sanity checks, return a short acknowledgment or the specific validation error. Allow a small, configured number of resubmissions; log every attempt.
 - `send_message(...)` — hierarchical topology only; enabled per agent by config.
 
-Flag and log any `submit_result` that is not preceded by at least one successful `run_python` call.
+Flag and log any `submit_result` that is not preceded by at least one successful `run_python` call since the agent's last accepted submission (or since it started).
 
 ## Sandbox (`harness/sandbox.py`, `docker/`)
 

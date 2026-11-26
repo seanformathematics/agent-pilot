@@ -149,6 +149,7 @@ def prompt_values(config: RunConfig) -> dict[str, str]:
     return {
         "max_turns": str(limits.max_turns),
         "max_submissions": str(limits.max_submissions),
+        "submissions_to_accept": str(limits.submissions_to_accept),
         "max_timeout_s": str(limits.max_timeout_s),
         "default_timeout_s": str(limits.default_timeout_s),
         "cpus": f"{sandbox.cpus:g}",  # 1.0 -> "1", 0.5 -> "0.5"

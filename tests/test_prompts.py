@@ -29,7 +29,8 @@ def test_every_allowed_placeholder_is_filled_from_config(toy_config):
     filled = fill_prompt(text, prompt_values(toy_config))
     limits, sandbox = toy_config.limits, toy_config.sandbox
     assert filled.split() == [
-        str(limits.max_turns), str(limits.max_submissions), str(limits.max_timeout_s),
+        str(limits.max_turns), str(limits.max_submissions), str(limits.submissions_to_accept),
+        str(limits.max_timeout_s),
         str(limits.default_timeout_s), "1", str(sandbox.memory_mb),
         str(sandbox.work_mb), str(sandbox.tmp_mb), str(sandbox.shm_mb),
     ]
