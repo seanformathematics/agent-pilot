@@ -50,7 +50,7 @@ def parse_task(task: str) -> tuple[int, list[float]]:
 
 
 
-def check_submission(submission, task: str) -> list[str]:
+def check_submission(submission, task: str , accepted=()) -> list[str]:
     N, assigned = parse_task(task)
     problems = []
 
