@@ -31,6 +31,7 @@ limits:
   output_cap_bytes: 10000      # per stream, per execution, shown to the agent
   max_stored_output_mb: 100    # per stream, per execution, saved to disk
   max_submissions: 3           # first attempt plus two resubmissions
+  submissions_to_accept: 1       # the agent ends after this many accepted
   api_retries: 2               # retries of a failed API call, each logged
   api_outage_wait_s: 1800      # then wait up to 30 min for the API to come back
 

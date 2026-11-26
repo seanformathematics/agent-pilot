@@ -176,11 +176,12 @@ def test_agent_roster_lists_every_configured_agent_in_config_order():
     from harness.run import agent_roster
     config = SimpleNamespace(agents=[SimpleNamespace(id=a) for a in ["a", "b", "c"]])
     outcomes = [{"agent_id": "a", "status": "submitted"}, {"agent_id": "b", "status": "turn_limit"}]
-    submissions = [{"agent_id": "a", "attempt": 1, "submission": {}}]
+    submissions = [{"agent_id": "a", "attempt": 1, "number": 1, "submission": {}},
+                   {"agent_id": "a", "attempt": 2, "number": 2, "submission": {}}]
     assert agent_roster(config, outcomes, submissions) == [
-        {"agent_id": "a", "status": "submitted", "accepted": True},
-        {"agent_id": "b", "status": "turn_limit", "accepted": False},
-        {"agent_id": "c", "status": "not_run", "accepted": False},   # run ended before c reported
+        {"agent_id": "a", "status": "submitted", "accepted": True, "n_accepted": 2},
+        {"agent_id": "b", "status": "turn_limit", "accepted": False, "n_accepted": 0},
+        {"agent_id": "c", "status": "not_run", "accepted": False, "n_accepted": 0},   # run ended before c reported
     ]
 
 
@@ -650,7 +651,7 @@ def test_progress_lines_follow_an_independent_batch(tmp_path):
     lines = [line.split("] ", 1)[1] for line in out.getvalue().splitlines()]
     assert lines[0] == "batch      started: 3 agents, one after another"
     assert 'solver-0   run_python 0001  exit 0  0 s  "add the numbers"' in lines
-    assert "solver-0   submission accepted (attempt 1)" in lines
+    assert "solver-0   submission 1 accepted (attempt 1)" in lines
     assert "solver-0   ended: submitted after 2 turns" in lines
     assert lines[-1].startswith("solver-2   done: completed") and lines[-1].endswith("(3/3 agents)")
     assert record["status"] == "completed"

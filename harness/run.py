@@ -53,6 +53,7 @@ import sys
 import tempfile
 import time
 import traceback
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -248,7 +249,7 @@ class ProgressLogger:
         if kind == "rejection":
             return f"{who} rejected: {printable(' '.join(data['message'].split()), 110)}"
         if kind == "submission_accepted":
-            return f"{who} submission accepted (attempt {data['attempt']})"
+            return f"{who} submission {data.get('number', 1)} accepted (attempt {data['attempt']})"
         if kind == "flag":
             return f"{who} flag: {data['reason']}"
         if kind == "api_error":
@@ -313,18 +314,20 @@ NOT_RUN = "not_run"
 def agent_roster(config, outcomes: list[dict], submissions: list[dict]) -> list[dict]:
     """Every agent the config names, in config order, and how each one ended.
 
-    Each item is {"agent_id", "status", "accepted"}. "status" is the agent's
-    own outcome (submitted, turn_limit, ...), or "not_run" when the run ended
-    (error or Ctrl-C) before the agent reported one; the run's status says
-    which. "accepted" is True when the agent has an accepted submission.
+    Each item is {"agent_id", "status", "accepted", "n_accepted"}. "status"
+    is the agent's own outcome (submitted, turn_limit, ...), or "not_run"
+    when the run ended (error or Ctrl-C) before the agent reported one; the
+    run's status says which. "accepted" is True when the agent has at least
+    one accepted submission, and "n_accepted" counts them (more than one
+    only when limits.submissions_to_accept > 1).
 
     The analysis gets this alongside the accepted submissions, so it can see
     agents that never submitted (completion) without grading them.
     """
     status = {o["agent_id"]: o["status"] for o in outcomes}
-    accepted = {s["agent_id"] for s in submissions}
+    counts = Counter(s["agent_id"] for s in submissions)
     return [{"agent_id": agent.id, "status": status.get(agent.id, NOT_RUN),
-             "accepted": agent.id in accepted}
+             "accepted": counts[agent.id] > 0, "n_accepted": counts[agent.id]}
             for agent in config.agents]
 
 

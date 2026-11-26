@@ -69,7 +69,7 @@ class Harness:
         self._exec_counts: dict[str, int] = {}
         self._successful_runs: dict[str, int] = {}
         self._submit_attempts: dict[str, int] = {}
-        self._done: set[str] = set()
+        self._accepted: dict[str, list] = {}  # each agent's accepted submissions, as validated models
         self.accepted_submissions: list[dict] = []
         self.workspace_archive_bytes: dict[str, int] = {}
         self.tokens_used = 0
@@ -110,6 +110,7 @@ class Harness:
         self._exec_counts[agent_id] = 0
         self._successful_runs[agent_id] = 0
         self._submit_attempts[agent_id] = 0
+        self._accepted[agent_id] = []
         self.log(agent_id, "agent_start", {"container_id": box.container_id})
 
     def stop_agent(self, agent_id: str) -> None:
@@ -207,8 +208,8 @@ class Harness:
         return self.tokens_used >= self.config.limits.max_total_tokens
 
     def is_done(self, agent_id: str) -> bool:
-        """True once this agent has an accepted submission."""
-        return agent_id in self._done
+        """True once this agent has ``limits.submissions_to_accept`` accepted submissions."""
+        return len(self._accepted.get(agent_id, [])) >= self.config.limits.submissions_to_accept
 
     # ----- tool calls --------------------------------------------------
 
@@ -289,8 +290,11 @@ class Harness:
         if self._successful_runs[agent_id] == 0:
             self.log(agent_id, "flag", {"reason": "submit_without_successful_run",
                                         "tool_use_id": tool_use_id, "attempt": attempt})
+        to_accept = self.config.limits.submissions_to_accept
         if self.is_done(agent_id):
-            return self._reject(agent_id, tool_use_id, "A submission was already accepted.")
+            already = ("A submission was already accepted." if to_accept == 1
+                       else f"All {to_accept} submissions were already accepted.")
+            return self._reject(agent_id, tool_use_id, already)
         if attempt > limit:
             return self._reject(agent_id, tool_use_id, f"No submissions left (limit {limit}).")
 
@@ -307,17 +311,25 @@ class Harness:
             text = NON_FINITE_MESSAGE.format(fields=", ".join(bad_fields))
             return self._reject_submission(agent_id, tool_use_id, attempt, text)
 
-        problems = self.sanity_checks(submission, self.task_for(agent_id)) if self.sanity_checks else []
+        # The checks see this agent's earlier accepted submissions, so an
+        # experiment can refuse repeats or require an order.
+        accepted = list(self._accepted[agent_id])
+        problems = (self.sanity_checks(submission, self.task_for(agent_id), accepted=accepted)
+                    if self.sanity_checks else [])
         if problems:
             text = "Submission not accepted:\n" + "\n".join(f"- {p}" for p in problems)
             return self._reject_submission(agent_id, tool_use_id, attempt, text)
 
-        record = {"agent_id": agent_id, "attempt": attempt, "submission": submission.model_dump(mode="json")}
+        number = len(self._accepted[agent_id]) + 1
+        record = {"agent_id": agent_id, "attempt": attempt, "number": number,
+                  "submission": submission.model_dump(mode="json")}
         # Log first: a submission counts as accepted only once it is in the log.
         self.log(agent_id, "submission_accepted", record)
         self.accepted_submissions.append(record)
-        self._done.add(agent_id)
-        return "Submission accepted.", False
+        self._accepted[agent_id].append(submission)
+        if to_accept == 1:
+            return "Submission accepted.", False  # unchanged from single-submission runs
+        return f"Submission accepted ({number} of {to_accept}).", False
 
     def _reject_submission(self, agent_id, tool_use_id, attempt, text) -> tuple[str, bool]:
         remaining = self.config.limits.max_submissions - attempt

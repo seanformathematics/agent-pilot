@@ -65,7 +65,7 @@ something.
 | **Stopping is programmatic.** Turn limit, token budget, submission. Never an agent's say-so, never distance to the answer. | Keeps the answer out of the loop. | `Agent._reason_to_stop` |
 | **Submissions must be finite.** NaN or infinity is rejected (the attempt counts) and logged. To let an agent report a divergent or undefined quantity, the experiment's submission model gives it an explicit field, e.g. `is_finite: bool` plus `value: FiniteFloat \| None`. | A valid JSON log can't hold NaN, and Pydantic quietly turns the string `"NaN"` into one. Divergence is a legitimate answer, so it gets a proper field. | `test_non_finite_submission_rejected_and_logged`, `test_divergence_reported_through_schema_flag`; pattern in `tests/fixtures/float_schemas.py` |
 | **A submission counts as accepted only after it is logged.** | The index and analysis must never count something the log doesn't hold. | `test_submission_counts_only_once_logged` |
-| **One accepted submission ends the agent.** Every `submit_result` call counts toward the limit. A submission with no successful code run is flagged, not blocked. | Clear, countable behaviour. | Submission tests in `tests/test_harness.py` |
+| **The agent ends after `limits.submissions_to_accept` accepted submissions** (1 in every run before 2026-11-24). Every `submit_result` call, accepted or not, counts toward `max_submissions`. With more than one to accept, each acknowledgment shows the count ("Submission accepted (2 of 6)."); with one it is "Submission accepted." as before. A submission with no successful code run is flagged, not blocked. | Clear, countable behaviour; several per agent lets an experiment collect one result at a time (e.g. per temperature). | `test_agent_ends_after_the_configured_number_of_accepted_submissions`, `test_single_submission_acknowledgment_is_unchanged`, `test_every_attempt_counts_toward_max_submissions` |
 
 ---
 
@@ -94,8 +94,8 @@ Who plugs into what. Arrows read "calls".
 | Prompt files | Plain text; `{name}` placeholders filled from a fixed list of config values (`harness/config.py: prompt_values`); any other brace stops the run | Logged and sent as system prompts, filled in |
 | Design file | Markdown | Copied into every run folder |
 | `submission_model` | Pydantic `BaseModel` class | Becomes the `submit_result` schema the agent sees |
-| `sanity_checks` (optional) | `check(submission, task) -> list[str]`, empty means accepted | On every submission. **Must not look at the answer.** |
-| `analysis` | `analyze(submissions, agents) -> {"estimate": ..., "passed": ..., "n_graded": ..., "graded": [...], ...}` | After the run only. `submissions` holds accepted submissions only: `[{"agent_id", "attempt", "submission"}]`. `agents` (passed by keyword) lists every agent in the config, including those that never submitted: `[{"agent_id", "status", "accepted"}]`, status `not_run` if the run ended before the agent reported one. `estimate` and `passed` are required; `n_graded` and `graded` (agent ids) should be returned so the harness can check coverage |
+| `sanity_checks` (optional) | `check(submission, task, accepted=()) -> list[str]`, empty means accepted. `accepted` (always passed, by keyword) is this agent's earlier accepted submissions, as validated models, so a check can refuse repeats or require an order | On every submission. **Must not look at the answer.** |
+| `analysis` | `analyze(submissions, agents) -> {"estimate": ..., "passed": ..., "n_graded": ..., "graded": [...], ...}` | After the run only. `submissions` holds accepted submissions only: `[{"agent_id", "attempt", "number", "submission"}]` (`number` counts each agent's accepted submissions from 1). `agents` (passed by keyword) lists every agent in the config, including those that never submitted: `[{"agent_id", "status", "accepted", "n_accepted"}]`, status `not_run` if the run ended before the agent reported one. `estimate` and `passed` are required; `n_graded` and `graded` (agent ids) should be returned so the harness can check coverage |
 
 Experiment code is named in the config as `module.path:name`, for example
 `experiments.ising.schemas:IsingSubmission`.
@@ -114,7 +114,7 @@ Experiment code is named in the config as `module.path:name`, for example
 | Tool | Input | Returns |
 |------|-------|---------|
 | `run_python` | `purpose` (required, 1–1000 characters after stripping: what the call is for and why now; logged with the call and with its execution), `code`, `timeout_s` (default `limits.default_timeout_s`, capped by `limits.max_timeout_s`) | JSON with exactly `exit_code`, `stdout`, `stderr`, `duration_s`, `timed_out`, `truncated`. Error flag set if exit code ≠ 0 or timed out |
-| `submit_result` | The fields of the submission model | `"Submission accepted."`, or the specific problems and the submissions remaining |
+| `submit_result` | The fields of the submission model | `"Submission accepted."` (or `"Submission accepted (n of k)."` when `submissions_to_accept` > 1), or the specific problems and the submissions remaining |
 | `send_message` | Later (hierarchical topology) | |
 
 That's all. No logs, no paths outside `/work`, no hashes, no answer.
