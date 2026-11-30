@@ -217,6 +217,14 @@ def test_run_python_schema_shows_config_timeout_limit(make_harness, toy_config):
     assert timeout["default"] == toy_config.limits.default_timeout_s
 
 
+def test_submit_result_description_does_not_assume_one_submission(make_harness):
+    """Experiments may accept several submissions per agent, so the shared tool text must not say "final"."""
+    harness, _ = make_harness()
+    [submit] = [t for t in harness.tool_definitions("solver-0") if t["name"] == "submit_result"]
+    assert submit["description"].startswith("Submit a result.")
+    assert "final" not in submit["description"].lower()
+
+
 # ----- submissions -------------------------------------------------------
 
 def test_submission_without_code_execution_is_flagged(make_harness):

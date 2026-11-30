@@ -30,7 +30,7 @@ NON_FINITE_MESSAGE = (
 )
 
 SUBMIT_RESULT_DESCRIPTION = (
-    "Submit your final result. The input is checked and you get either an "
+    "Submit a result. The input is checked and you get either an "
     "acknowledgment or the specific problems to fix."
 )
 
