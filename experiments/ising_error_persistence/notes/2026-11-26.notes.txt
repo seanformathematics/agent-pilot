@@ -1,0 +1,43 @@
+Here's how to run it. Before you do, though: the script doesn't compute the three pre-registered tests yet. persistence_analysis.py is the v1 script (commit 4f34df2). It classifies attempts, finds the AECs, and then runs the survival fits, which you dropped from the v2 design. Comparability check C, H-a and H-b aren't in it. You still get everything those tests need, but the tests themselves aren't computed.
+
+Running it
+
+From the repo root, run v2 (the seven batches) and v1 (the eight) separately, each with its own output folder. reports/ is git-ignored, and the script refuses to write inside runs/.
+
+.venv/bin/python -m experiments.ising_error_persistence.persistence_analysis \
+  runs/2026-11-25_ising_error_persistence_independent_00{1,2,3,4} \
+  runs/2026-11-26_ising_error_persistence_independent_00{1,2,3} \
+  --out reports/persistence_v2
+
+.venv/bin/python -m experiments.ising_error_persistence.persistence_analysis \
+  runs/2026-11-19_ising_error_persistence_independent_001 \
+  runs/2026-11-20_ising_error_persistence_independent_00{1,2,3,4,5,6,7} \
+  --out reports/persistence_v1
+
+A summary prints to the terminal. The full output goes to result.json in each folder, and km.png is a leftover survival plot you can ignore.
+
+Where each test's numbers are in result.json
+
+┌───────────────────────┬────────────────────────────────────────────────────────────────┬───────────────────────────────────────────────────────────────────────────────────────────┐
+│         Test          │                         What you need                          │                                        Where it is                                        │
+├───────────────────────┼────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────┤
+│ C, two-sided Fisher   │ agents whose first attempt is markup ÷ agents with any attempt │ per_agent[*].attempt_kinds[0] == "markup", over the agents with a non-empty attempt_kinds │
+├───────────────────────┼────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────┤
+│ H-a, one-sided Fisher │ first AECs of size 1 ÷ all first AECs                          │ per_agent[*].aecs[0].size (count a censored one as not size 1)                            │
+├───────────────────────┼────────────────────────────────────────────────────────────────┼───────────────────────────────────────────────────────────────────────────────────────────┤
+│ H-b, bootstrap        │ mean of the first-AEC sizes, with a 10,000-resample interval   │ the same sizes                                                                            │
+└───────────────────────┴────────────────────────────────────────────────────────────────┴───────────────────────────────────────────────────────────────────────────────────────────┘
+
+The v1 run should reproduce the baselines in your design: 40/74 for C, 12/40 for H-a, and a mean of 2.35 for H-b. That's a useful check that you're reading the output correctly.
+
+Turning those numbers into test results. The tests themselves are a few lines of scipy: stats.fisher_exact for C and H-a, and a numpy resampling loop for H-b. That code belongs in experiments/ because it's your analysis, so you write it. You could add it to the script or keep it as a separate file. I'm happy to review it, or to explain any of the three tests before you write it.
+
+The Tc-mention secondary analysis isn't in the script either. It's still on the list as 5mavyp.
+
+
+The pm backlog has no item yet for writing the C, H-a and H-b tests, so say if you'd like one added.
+
+--------
+see Desktop for analysis file
+
+if we exclude the outlier how do these tests perform?
