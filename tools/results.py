@@ -97,11 +97,16 @@ def run_id_from_arg(arg: str) -> str:
     return Path(arg.rstrip("/")).name
 
 
-def make_stub(repo: Path, slug: str, run_args: list[str], today: datetime.date) -> Path:
+def make_stub(repo: Path, slug: str, run_args: list[str], today: datetime.date,
+              mixed_designs: bool = False) -> Path:
     """Write a blank results record for these runs and return its path.
 
     Refuses (ValueError) unless every run is in runs/index.jsonl, all ran
-    under the same design file, and their design.md copies are identical."""
+    under the same design file, and their design.md copies are identical.
+
+    With mixed_designs, the copies may differ (a design edited in place
+    between exploratory runs), but only if none of them has a Hypotheses
+    section: a pre-registered record always covers exactly one design."""
     if not SLUG.match(slug):
         raise ValueError(f"slug {slug!r} must be lowercase words joined by hyphens, e.g. v2-full-feedback")
     run_ids = sorted(set(run_id_from_arg(a) for a in run_args))
@@ -111,32 +116,51 @@ def make_stub(repo: Path, slug: str, run_args: list[str], today: datetime.date) 
     index = load_run_index(repo)
     missing = [r for r in run_ids if r not in index]
     if missing:
-        raise ValueError(f"not in runs/index.jsonl: {missing}")
+        raise ValueError(f"not in runs/index.jsonl: {missing} (a run folder with no index line "
+                         f"never finished; leave it out)")
 
     designs = sorted(set(index[r]["design"] for r in run_ids))
-    experiments = sorted(set(index[r]["experiment"] for r in run_ids))
-    if len(designs) != 1 or len(experiments) != 1:
-        raise ValueError(f"runs come from different experiments or designs: {experiments} {designs}")
+    if len(designs) != 1:
+        raise ValueError(f"runs come from different design files: {designs}")
     design = designs[0]
     if not design.startswith("experiments/"):
         raise ValueError(f"design {design} is not under experiments/")
+    experiments = sorted(set(index[r]["experiment"] for r in run_ids))
+    if len(experiments) != 1 and not mixed_designs:
+        raise ValueError(f"runs come from different experiments: {experiments}")
+    # Exploratory series name each run differently; the design's folder names them all.
+    experiment = experiments[0] if len(experiments) == 1 else Path(design).parent.name
 
     # The copy in each run folder is what that run actually ran under.
     copies = {r: (repo / "runs" / r / "design.md").read_text() for r in run_ids}
     hashes = {r: hashlib.sha256(text.encode()).hexdigest() for r, text in copies.items()}
-    if len(set(hashes.values())) != 1:
-        groups = {}
-        for r, h in hashes.items():
-            groups.setdefault(h[:12], []).append(r)
-        raise ValueError(f"the runs' design.md copies differ (one design per record): {groups}")
-    design_text = copies[run_ids[0]]
+    groups = {}
+    for r in run_ids:
+        groups.setdefault(hashes[r], []).append(r)
+    mixed = len(groups) > 1
+    if mixed and not mixed_designs:
+        short = {h[:12]: rs for h, rs in groups.items()}
+        raise ValueError(f"the runs' design.md copies differ (one design per record; use --mixed-designs "
+                         f"only for runs that were not pre-registered): {short}")
+    if mixed and any(hypotheses_section(text) is not None for text in copies.values()):
+        raise ValueError("--mixed-designs is only for designs without a #### Hypotheses section: "
+                         "a pre-registered record covers exactly one design")
 
     path = repo / Path(design).parent / "results" / f"{today.isoformat()}_{slug}.md"
     if path.exists():
         raise ValueError(f"{path.relative_to(repo)} already exists")
 
-    hypotheses = hypotheses_section(design_text)
-    if hypotheses is None:
+    hypotheses = hypotheses_section(copies[run_ids[0]])
+    if mixed:
+        hypotheses_block = "\n".join([
+            "No `#### Hypotheses` section in these designs: nothing was pre-registered.",
+            "The design was edited between runs; each run's own copy is in its run folder.",
+            "",
+            "| design.md SHA-256 (first 12) | runs |",
+            "|---|---|",
+            *[f"| {h[:12]} | {', '.join(rs)} |" for h, rs in groups.items()],
+        ])
+    elif hypotheses is None:
         hypotheses_block = "No `#### Hypotheses` section in this design: nothing was pre-registered."
     else:
         hypotheses_block = (f"Copied verbatim from `runs/{run_ids[0]}/design.md`, the design every listed run used.\n\n"
@@ -144,9 +168,9 @@ def make_stub(repo: Path, slug: str, run_args: list[str], today: datetime.date) 
 
     front_matter = "\n".join([
         "kind: results",
-        f"experiment: {experiments[0]}",
+        f"experiment: {experiment}",
         f"design: {design}",
-        f"design_sha256: {hashes[run_ids[0]]}",
+        f"design_sha256: {'mixed' if mixed else hashes[run_ids[0]]}",
         f"preregistered: {'true' if hypotheses is not None else 'false'}",
         f"created: {today.isoformat()}",
         "status: draft",
@@ -155,7 +179,7 @@ def make_stub(repo: Path, slug: str, run_args: list[str], today: datetime.date) 
     ])
     text = (TEMPLATE.read_text()
             .replace("{front_matter}", front_matter)
-            .replace("{title}", f"{experiments[0]}: {slug}")
+            .replace("{title}", f"{experiment}: {slug}")
             .replace("{hypotheses}", hypotheses_block))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text)
@@ -186,6 +210,8 @@ def check_records(repo: Path) -> list[str]:
         if absent:
             problems.append(f"{rel}: missing front-matter fields {absent}")
             continue
+        if front["design_sha256"] == "mixed" and front["preregistered"] is not False:
+            problems.append(f"{rel}: a record over mixed designs cannot be pre-registered")
         if front["status"] not in STATUSES:
             problems.append(f"{rel}: status must be one of {STATUSES}, not {front['status']!r}")
         if not isinstance(front["runs"], list) or not front["runs"]:
@@ -256,13 +282,15 @@ def main(argv=None, repo: Path = REPO_ROOT) -> int:
     new.add_argument("slug", help="short lowercase-hyphenated name, e.g. v2-full-feedback")
     new.add_argument("runs", nargs="+", help="run ids or runs/<id> paths (shell globs work)")
     new.add_argument("--no-pm", action="store_true", help="do not add a pm card")
+    new.add_argument("--mixed-designs", action="store_true",
+                     help="allow differing design.md copies (only when none has a Hypotheses section)")
     sub.add_parser("index", help="regenerate RESULTS.md")
     sub.add_parser("check", help="report problems with records and with RESULTS.md")
     args = parser.parse_args(argv)
 
     if args.command == "new":
         try:
-            path = make_stub(repo, args.slug, args.runs, datetime.date.today())
+            path = make_stub(repo, args.slug, args.runs, datetime.date.today(), args.mixed_designs)
         except ValueError as error:
             print(f"Refused: {error}", file=sys.stderr)
             return 1

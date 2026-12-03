@@ -74,6 +74,29 @@ def test_stub_refuses_runs_whose_design_copies_differ(repo):
         results.make_stub(repo, "mixed", ["2026-12-01_toy_independent_001", "2026-12-03_toy_independent_001"], TODAY)
 
 
+def test_mixed_designs_allowed_only_without_hypotheses(tmp_path):
+    proto = "# Prototype\n\n- Model and effort: {}\n"
+    add_run(tmp_path, "2026-12-01_proto_a_single_001", proto.format("opus"), "experiments/proto/design.md", "proto_a")
+    add_run(tmp_path, "2026-12-02_proto_b_single_001", proto.format("haiku"), "experiments/proto/design.md", "proto_b")
+    runs = ["2026-12-01_proto_a_single_001", "2026-12-02_proto_b_single_001"]
+    with pytest.raises(ValueError, match="different experiments"):
+        results.make_stub(tmp_path, "series", runs, TODAY)
+    path = results.make_stub(tmp_path, "series", runs, TODAY, mixed_designs=True)
+    front = results.read_front_matter(path)
+    assert front["experiment"] == "proto" and front["design_sha256"] == "mixed"
+    assert front["preregistered"] is False
+    assert "# proto: series" in path.read_text()
+    assert "2026-12-01_proto_a_single_001" in path.read_text().split("## 3.")[0]
+    assert results.check_records(tmp_path) == []
+
+
+def test_mixed_designs_refused_for_preregistered_designs(repo):
+    add_run(repo, "2026-12-03_toy_independent_001", design_text=DESIGN + "\nEdited later.\n")
+    with pytest.raises(ValueError, match="Hypotheses"):
+        results.make_stub(repo, "mixed", ["2026-12-01_toy_independent_001", "2026-12-03_toy_independent_001"],
+                          TODAY, mixed_designs=True)
+
+
 def test_stub_refuses_unknown_run_and_existing_file(repo):
     with pytest.raises(ValueError, match="not in runs/index.jsonl"):
         results.make_stub(repo, "x", ["2026-12-09_toy_independent_001"], TODAY)

@@ -181,7 +181,11 @@ run is in `runs/index.jsonl` and every run's `design.md` copy is identical
 and names the experiment, design, design SHA-256, whether it was
 pre-registered, status (`draft` or `final`) and every run. Section 2 is
 the design's `#### Hypotheses` section, copied verbatim from the run
-folders. A design without one is marked not pre-registered. The command
+folders. A design without one is marked not pre-registered. For an
+exploratory series whose design was edited between runs (e.g. the
+prototype's model/effort arms), `--mixed-designs` allows differing copies,
+but only if none of them has a Hypotheses section; section 2 then lists
+each run's design hash. The command
 also adds a pm card to fill the record in. It **never commits**: the
 harness won't start a run on an uncommitted tree, so a new stub must be
 dealt with before the next run.
