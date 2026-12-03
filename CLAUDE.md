@@ -31,6 +31,8 @@ experiments/      SEAN'S — the science. Do not create or edit anything here.
 docker/           Dockerfile and launcher.py for the sandbox image
 runs/             Run outputs only
 tests/            Tests; tests/fixtures/toy_sum/ is the toy experiment for harness work
+tools/            Not harness (never imported by it): results.py makes results-record stubs and RESULTS.md
+RESULTS.md        Generated index of results records (experiments/<name>/results/*.md, written by Sean)
 README.md         At a glance: rules, interfaces, architecture
 MILESTONES.md     Plan and checkpoints
 LESSONS.md        Meta-lessons about running agent experiments

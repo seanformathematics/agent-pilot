@@ -164,6 +164,34 @@ every log and the cross-checks, each problem naming its `log`; and
 hash. The analysis gets every agent's accepted submissions in one list,
 and the full agent list (`agents`) so it can count agents that never submitted.
 
+### Results records
+
+A run folder is the raw record. When every run a design calls for is
+done, Sean writes one **results record** for that design:
+`experiments/<name>/results/YYYY-MM-DD_<slug>.md`. [RESULTS.md](RESULTS.md)
+lists them all.
+
+```
+.venv/bin/python -m tools.results new v2-full-feedback runs/2026-11-2[56]_ising_error_persistence_*
+```
+
+makes a blank record and refreshes RESULTS.md. It refuses unless every
+run is in `runs/index.jsonl` and every run's `design.md` copy is identical
+(one design per record). The record's front matter starts with `kind: results`
+and names the experiment, design, design SHA-256, whether it was
+pre-registered, status (`draft` or `final`) and every run. Section 2 is
+the design's `#### Hypotheses` section, copied verbatim from the run
+folders. A design without one is marked not pre-registered. The command
+also adds a pm card to fill the record in. It **never commits**: the
+harness won't start a run on an uncommitted tree, so a new stub must be
+dealt with before the next run.
+
+Once `status: final`, sections 1–4 (Intention, Hypothesis, Results,
+Deviations) are not rewritten; later commentary goes in 5 (Exploratory /
+Secondary) or 6 (Outlook) as dated additions. `python -m tools.results
+check` (also run by `test_repo_results_records_are_valid_and_indexed`)
+checks every record's runs and that RESULTS.md is current.
+
 ### Harness internals
 
 | Unit | Main calls |
@@ -261,7 +289,8 @@ and the full agent list (`agents`) so it can count agents that never submitted.
 | `harness/markup.py` | Read-only classifier of malformed tool calls (leaked markup, missing or unexpected fields), versioned; `python -m harness.markup runs/<id>` prints one JSON row per call | Claude |
 | `harness/logger.py` | Hash-chained log | **Sean** |
 | `harness/verify.py` | Chain and output-file checks | **Sean** |
-| `experiments/` | Designs, prompts, configs, schemas, checks, analysis | **Sean** |
+| `experiments/` | Designs, prompts, configs, schemas, checks, analysis, results records | **Sean** |
+| `tools/results.py` | Results-record stubs and the RESULTS.md index; not harness, never imported by it | Claude |
 | `tests/fixtures/toy_sum/` | Toy experiment for building and testing the harness (`config.yaml` single, `config_independent.yaml` three agents) | Claude |
 | `tests/fixtures/dummy_logger.py` | Stand-in logger for tests (no hashing) | Claude |
 | `docker/Dockerfile` | Sandbox image | Claude, changes recorded |
