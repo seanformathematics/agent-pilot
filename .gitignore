@@ -15,6 +15,7 @@ __pycache__/
 # Sean's personal notes
 harness/TODO.md
 experiments/TODO.md
+seans-notes/
 
 # Run reports: derived views, regenerated on demand by harness/report.py
 reports/
