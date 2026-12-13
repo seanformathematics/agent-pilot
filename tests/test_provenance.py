@@ -202,10 +202,36 @@ def test_model_with_no_traceable_field_is_refused(tmp_path):
         check_run(run_dir, Unmarked)
 
 
+def independent_run(tmp_path) -> Path:
+    good = tool_call("submit_result", {"total": 1555, "method_notes": "sum()"})
+    return run_folder(tmp_path, [run_code("A"), good, run_code("A"), good, run_code("A"), good],
+                      {"A": ("1555\n", "1555\n")}, config=INDEPENDENT_CONFIG)
+
+
+def test_agent_log_that_fails_verification_is_left_unchecked_and_the_others_are_traced(tmp_path):
+    # Like the 2026-11-16 sleep: output files on disk that the agent's log never recorded.
+    run_dir = independent_run(tmp_path)
+    (run_dir / "solver-1" / "outputs" / "solver-1" / "solver-1-0009.out").write_text("1555\n")
+    report = check_run(run_dir, SumSubmission)
+    assert [s["agent"] for s in report["submissions"]] == ["solver-0", "solver-2"]
+    [unchecked] = report["unchecked"]
+    assert unchecked["log"] == "solver-1/log.jsonl"
+    assert [p["kind"] for p in unchecked["problems"]] == ["file_extra"]
+    assert "solver-1/log.jsonl" not in report["logs"]
+
+
+def test_run_whose_batch_log_fails_verification_is_refused(tmp_path):
+    run_dir = independent_run(tmp_path)
+    batch = run_dir / "batch.jsonl"
+    batch.write_text(batch.read_text().replace("solver-0", "solver-9", 1))
+    with pytest.raises(Refused, match="batch.jsonl doesn't verify"):
+        check_run(run_dir, SumSubmission)
+
+
 def test_altered_log_is_refused(tmp_path):
     run_dir = run_folder(tmp_path, [run_code("A"), tool_call("submit_result", {"total": 1555, "method_notes": "x"})],
                          {"A": ("1555\n", "1555\n")})
     log = run_dir / "log.jsonl"
     log.write_text(log.read_text().replace("1555", "1556", 1))
-    with pytest.raises(Refused, match="don't verify"):
+    with pytest.raises(Refused, match="the log doesn.t verify"):
         check_run(run_dir, SumSubmission)

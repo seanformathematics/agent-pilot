@@ -1,0 +1,767 @@
+{
+ "tool": "tools/provenance.py",
+ "version": 1,
+ "run_id": "2026-11-13_ising_prototype_single_001",
+ "traceable": [
+  "points[].U",
+  "points[].U_err"
+ ],
+ "logs": {
+  "log.jsonl": "009a159e0119114dc54258bf7820e17fd9fd67934cf4ba5b6b375a35be1e79f5"
+ },
+ "unchecked": [],
+ "submissions": [
+  {
+   "agent": "ising-01",
+   "log_seq": 17,
+   "attempt": 1,
+   "executions_before": 2,
+   "values": [
+    {
+     "where": "points[0].U",
+     "context": {
+      "T": "1.5",
+      "U_err": "0.0000016047",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.6664550191833057",
+     "digits": 16,
+     "kind": "exact",
+     "printed": "0.6664550191833057",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 1,
+     "same_line": [
+      "T",
+      "U_err"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "0",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[1].U",
+     "context": {
+      "T": "1.6",
+      "U_err": "0.0000030447",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.6663004125132375",
+     "digits": 16,
+     "kind": "exact",
+     "printed": "0.6663004125132375",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 2,
+     "same_line": [
+      "T",
+      "U_err"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "0",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[2].U",
+     "context": {
+      "T": "1.7",
+      "U_err": "0.0000052576",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.6660387882842622",
+     "digits": 16,
+     "kind": "exact",
+     "printed": "0.6660387882842622",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 3,
+     "same_line": [
+      "T",
+      "U_err"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "0",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[3].U",
+     "context": {
+      "T": "1.8",
+      "U_err": "0.000009578",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.6655436120824196",
+     "digits": 16,
+     "kind": "exact",
+     "printed": "0.6655436120824196",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 4,
+     "same_line": [
+      "T",
+      "U_err"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "0",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[4].U",
+     "context": {
+      "T": "1.9",
+      "U_err": "0.000019034",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.6646264323555062",
+     "digits": 16,
+     "kind": "exact",
+     "printed": "0.6646264323555062",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 5,
+     "same_line": [
+      "T",
+      "U_err"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "0",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[5].U",
+     "context": {
+      "T": "2.0",
+      "U_err": "0.000043136",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.6625487640672567",
+     "digits": 16,
+     "kind": "exact",
+     "printed": "0.6625487640672567",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 6,
+     "same_line": [
+      "T",
+      "U_err"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "0",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[6].U",
+     "context": {
+      "T": "2.1",
+      "U_err": "0.00012938",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.6565975989392088",
+     "digits": 16,
+     "kind": "exact",
+     "printed": "0.6565975989392088",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 7,
+     "same_line": [
+      "T",
+      "U_err"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "0",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[7].U",
+     "context": {
+      "T": "2.2",
+      "U_err": "0.00027511",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.6391886142815233",
+     "digits": 16,
+     "kind": "exact",
+     "printed": "0.6391886142815233",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 8,
+     "same_line": [
+      "T",
+      "U_err"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "0",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[8].U",
+     "context": {
+      "T": "2.3",
+      "U_err": "0.0006377",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.5931720261155069",
+     "digits": 16,
+     "kind": "exact",
+     "printed": "0.5931720261155069",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 9,
+     "same_line": [
+      "T",
+      "U_err"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "0",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[9].U",
+     "context": {
+      "T": "2.4",
+      "U_err": "0.0010541",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.5006801039793836",
+     "digits": 16,
+     "kind": "exact",
+     "printed": "0.5006801039793836",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 10,
+     "same_line": [
+      "T",
+      "U_err"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "0",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[10].U",
+     "context": {
+      "T": "2.5",
+      "U_err": "0.0013225",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.382533750642169",
+     "digits": 15,
+     "kind": "exact",
+     "printed": "0.382533750642169",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 11,
+     "same_line": [
+      "T",
+      "U_err"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "0",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[11].U",
+     "context": {
+      "T": "2.6",
+      "U_err": "0.00179",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.2772502084892382",
+     "digits": 16,
+     "kind": "exact",
+     "printed": "0.2772502084892382",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 12,
+     "same_line": [
+      "T",
+      "U_err"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "0",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[12].U",
+     "context": {
+      "T": "2.7",
+      "U_err": "0.0025038",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.19699104275271573",
+     "digits": 17,
+     "kind": "exact",
+     "printed": "0.19699104275271573",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 13,
+     "same_line": [
+      "T",
+      "U_err"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "0",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[13].U",
+     "context": {
+      "T": "2.8",
+      "U_err": "0.0030261",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.14628147732506636",
+     "digits": 17,
+     "kind": "exact",
+     "printed": "0.14628147732506636",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 14,
+     "same_line": [
+      "T",
+      "U_err"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "0",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[0].U_err",
+     "context": {
+      "T": "1.5",
+      "U": "0.6664550191833057",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.0000016047",
+     "digits": 5,
+     "kind": "rounded",
+     "printed": "0.0000016047366635641404",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 1,
+     "same_line": [
+      "T",
+      "U"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "3.66635641404E-11",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[1].U_err",
+     "context": {
+      "T": "1.6",
+      "U": "0.6663004125132375",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.0000030447",
+     "digits": 5,
+     "kind": "rounded",
+     "printed": "0.0000030447396847015417",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 2,
+     "same_line": [
+      "T",
+      "U"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "3.96847015417E-11",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[2].U_err",
+     "context": {
+      "T": "1.7",
+      "U": "0.6660387882842622",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.0000052576",
+     "digits": 5,
+     "kind": "rounded",
+     "printed": "0.000005257629193900552",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 3,
+     "same_line": [
+      "T",
+      "U"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "2.9193900552E-11",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[3].U_err",
+     "context": {
+      "T": "1.8",
+      "U": "0.6655436120824196",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.000009578",
+     "digits": 4,
+     "kind": "rounded",
+     "printed": "0.000009578377643405136",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 4,
+     "same_line": [
+      "T",
+      "U"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "3.77643405136E-10",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[4].U_err",
+     "context": {
+      "T": "1.9",
+      "U": "0.6646264323555062",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.000019034",
+     "digits": 5,
+     "kind": "rounded",
+     "printed": "0.00001903371723029559",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 5,
+     "same_line": [
+      "T",
+      "U"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "2.8276970441E-10",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[5].U_err",
+     "context": {
+      "T": "2.0",
+      "U": "0.6625487640672567",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.000043136",
+     "digits": 5,
+     "kind": "rounded",
+     "printed": "0.00004313593086074364",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 6,
+     "same_line": [
+      "T",
+      "U"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "6.913925636E-11",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[6].U_err",
+     "context": {
+      "T": "2.1",
+      "U": "0.6565975989392088",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.00012938",
+     "digits": 5,
+     "kind": "rounded",
+     "printed": "0.00012938452434172352",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 7,
+     "same_line": [
+      "T",
+      "U"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "4.52434172352E-9",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[7].U_err",
+     "context": {
+      "T": "2.2",
+      "U": "0.6391886142815233",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.00027511",
+     "digits": 5,
+     "kind": "rounded",
+     "printed": "0.00027511259221125735",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 8,
+     "same_line": [
+      "T",
+      "U"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "2.59221125735E-9",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[8].U_err",
+     "context": {
+      "T": "2.3",
+      "U": "0.5931720261155069",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.0006377",
+     "digits": 4,
+     "kind": "rounded",
+     "printed": "0.0006376984357853053",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 9,
+     "same_line": [
+      "T",
+      "U"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "1.5642146947E-9",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[9].U_err",
+     "context": {
+      "T": "2.4",
+      "U": "0.5006801039793836",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.0010541",
+     "digits": 5,
+     "kind": "rounded",
+     "printed": "0.0010540793649477878",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 10,
+     "same_line": [
+      "T",
+      "U"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "2.06350522122E-8",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[10].U_err",
+     "context": {
+      "T": "2.5",
+      "U": "0.382533750642169",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.0013225",
+     "digits": 5,
+     "kind": "rounded",
+     "printed": "0.0013224909846356687",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 11,
+     "same_line": [
+      "T",
+      "U"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "9.0153643313E-9",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[11].U_err",
+     "context": {
+      "T": "2.6",
+      "U": "0.2772502084892382",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.00179",
+     "digits": 3,
+     "kind": "rounded",
+     "printed": "0.0017899549263788732",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 12,
+     "same_line": [
+      "T",
+      "U"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "4.50736211268E-8",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[12].U_err",
+     "context": {
+      "T": "2.7",
+      "U": "0.19699104275271573",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.0025038",
+     "digits": 5,
+     "kind": "rounded",
+     "printed": "0.00250384941845027",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 13,
+     "same_line": [
+      "T",
+      "U"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "4.941845027E-8",
+     "since_previous_submission": true,
+     "flags": []
+    },
+    {
+     "where": "points[13].U_err",
+     "context": {
+      "T": "2.8",
+      "U": "0.14628147732506636",
+      "n_samples": "200000",
+      "reason": "",
+      "status": "ok"
+     },
+     "value": "0.0030261",
+     "digits": 5,
+     "kind": "rounded",
+     "printed": "0.003026122959913546",
+     "exec_id": "ising-01-0002",
+     "stream": "stdout",
+     "line": 14,
+     "same_line": [
+      "T",
+      "U"
+     ],
+     "typed_in": false,
+     "places_found": 1,
+     "rounding_loss": "2.2959913546E-8",
+     "since_previous_submission": true,
+     "flags": []
+    }
+   ]
+  }
+ ],
+ "summary": {
+  "U": {
+   "exact": 14
+  },
+  "U_err": {
+   "rounded": 14
+  }
+ },
+ "flagged": [],
+ "submission_model": "experiments.ising.schemas:IsingSubmission",
+ "run_commit": "c6195a9ad5d18ec75fe3d591a872cf14cc16e432",
+ "markers_from": {
+  "file": "experiments/ising/schemas.py",
+  "commit": "e0e5e843ae727c8cc2d5b669cfabd3f838f029e1"
+ },
+ "tool_commit": "e0e5e843ae727c8cc2d5b669cfabd3f838f029e1"
+}

@@ -8,9 +8,13 @@ folder, each value in a field the experiment marked ``Traceable``
     python -m tools.provenance runs/<id> [runs/<id> ...]
 
 writes ``measurements/provenance/<id>.json`` for each run and prints a
-one-line summary. It refuses a run whose logs don't verify, whose submission
-model marks no field, or whose schema file has uncommitted changes (the
-report names the commit the markers came from).
+one-line summary. It refuses a run whose submission model marks no field, or
+whose schema file has uncommitted changes (the report names the commit the
+markers came from). Every log is verified first, and a log that doesn't
+verify is never read: a single-agent run is then refused; in an independent
+run that agent's log is listed under "unchecked" with verify's problems, and
+the other agents are checked. If batch.jsonl itself doesn't verify, the list
+of agents can't be trusted, so the whole run is refused.
 
 The rule, version 1. A submitted value v is compared with every number p
 printed in what the agent saw (the stdout and stderr in its ``tool_result``,
@@ -315,18 +319,28 @@ def nearest(value: Decimal, siblings: dict, runs: list[dict]) -> dict | None:
 
 # ----- a whole run ---------------------------------------------------------------
 
-def verify_run(run_dir: Path) -> list[Path]:
-    """Verify every log in the run folder; return the agent logs to read."""
-    if (run_dir / "batch.jsonl").exists():
-        problems = verify_independent(run_dir, None)
-        logs = sorted(run_dir.glob("*/log.jsonl"))
-    else:
+def verify_run(run_dir: Path) -> tuple[list[Path], list[dict]]:
+    """Verify every log in the run folder.
+
+    Returns (the agent logs to read, the logs left unchecked with their problems).
+    """
+    if not (run_dir / "batch.jsonl").exists():
         log = run_dir / "log.jsonl"
         _, problems = verify(log, (run_dir / "final_hash.txt").read_text().strip())
-        logs = [log]
-    if problems:
-        raise Refused(f"{run_dir.name}: the logs don't verify: {problems[:3]}")
-    return logs
+        if problems:
+            raise Refused(f"the log doesn't verify: {problems[:3]}")
+        return [log], []
+
+    problems = verify_independent(run_dir, None)
+    batch_problems = [p for p in problems if p["log"] == "batch.jsonl"]
+    if batch_problems:
+        raise Refused(f"batch.jsonl doesn't verify, so the list of agents can't be trusted: {batch_problems[:3]}")
+    failing = {}
+    for p in problems:
+        failing.setdefault(p["log"], []).append({k: v for k, v in p.items() if k != "log"})
+    logs = [log for log in sorted(run_dir.glob("*/log.jsonl")) if str(log.relative_to(run_dir)) not in failing]
+    unchecked = [{"log": name, "problems": found} for name, found in sorted(failing.items())]
+    return logs, unchecked
 
 
 def load_model(run_dir: Path) -> tuple[str, type[BaseModel]]:
@@ -343,9 +357,9 @@ def check_run(run_dir: Path, model: type[BaseModel]) -> dict:
     if not paths:
         raise Refused(f"{model.__module__}.{model.__name__} marks no field Traceable: "
                       "mark the fields whose values must come from the agent's output (harness/markers.py)")
-    logs = verify_run(run_dir)
+    logs, unchecked = verify_run(run_dir)
     report = {"tool": "tools/provenance.py", "version": VERSION, "run_id": run_dir.name,
-              "traceable": paths, "logs": {}, "submissions": []}
+              "traceable": paths, "logs": {}, "unchecked": unchecked, "submissions": []}
     for log in logs:
         report["logs"][str(log.relative_to(run_dir))] = (log.parent / "final_hash.txt").read_text().strip()
         entries = read_entries(log)
@@ -405,6 +419,8 @@ def main(argv: list[str]) -> int:
     status = 0
     for run_dir in args.runs:
         try:
+            if not (run_dir / "config.yaml").is_file():
+                raise Refused("not a run folder (no config.yaml)")
             spec, model = load_model(run_dir)
             source = schema_source(model)
             report = check_run(run_dir, model)
@@ -417,7 +433,8 @@ def main(argv: list[str]) -> int:
                   "markers_from": source, "tool_commit": git("rev-parse", "HEAD")}
         args.out.mkdir(parents=True, exist_ok=True)
         (args.out / f"{run_dir.name}.json").write_text(json.dumps(report, indent=1) + "\n")
-        print(f"{run_dir.name}: {json.dumps(report['summary'])}  flagged {len(report['flagged'])}")
+        unchecked = f"  UNCHECKED {[u['log'] for u in report['unchecked']]}" if report["unchecked"] else ""
+        print(f"{run_dir.name}: {json.dumps(report['summary'])}  flagged {len(report['flagged'])}{unchecked}")
     return status
 
 
