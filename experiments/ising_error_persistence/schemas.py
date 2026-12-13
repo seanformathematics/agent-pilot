@@ -2,7 +2,8 @@
 
 
 """
-from typing import Literal
+from typing import Literal, Annotated
+from harness.markers import Traceable
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
  
 STRICT = ConfigDict(extra="forbid", strict=True, allow_inf_nan=False)
@@ -18,9 +19,9 @@ class Point(BaseModel):
                      "undefined: the quantity is mathematically undefined for your data. If not ok, set U, U_err and n_samples to null and explain in reason.")
                      )
 
-    U: float | None = Field(description="Binder cumulant estimate, or null if status is not ok.")
+    U: Annotated[float | None, Traceable()] = Field(description="Binder cumulant estimate, or null if status is not ok.")
 
-    U_err: float | None = Field(
+    U_err: Annotated[float | None, Traceable()] = Field(
         gt=0,
         description=("One-sigma uncertainty of U: if the whole procedure were repeated with fresh random seeds, U would scatter with about this standard deviation."
                      " Null if status is not ok.")

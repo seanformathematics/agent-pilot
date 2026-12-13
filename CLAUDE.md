@@ -26,12 +26,14 @@ harness/          Reusable machinery shared by all experiments
   report.py       Read-only HTML report of a run folder, written to reports/ (git-ignored)
   tools.py        Tool definitions and their Pydantic input models
   markup.py       Read-only, versioned classifier of malformed tool calls (leaked markup, missing/unexpected fields)
+  markers.py      Traceable: marks submission fields the after-run provenance check traces; invisible in the agent's schema
 experiments/      SEAN'S — the science. Do not create or edit anything here.
   ising/          (designs, prompts, configs, submission schema, analysis)
 docker/           Dockerfile and launcher.py for the sandbox image
 runs/             Run outputs only
+measurements/     After-run measurements of finished runs, written only by tools/ (provenance/<run id>.json); never edited by hand
 tests/            Tests; tests/fixtures/toy_sum/ is the toy experiment for harness work
-tools/            Not harness (never imported by it): results.py makes results-record stubs and RESULTS.md
+tools/            Not harness (never imported by it): results.py makes results-record stubs and RESULTS.md; provenance.py traces submitted values to the agent's printed output
 RESULTS.md        Generated index of results records (experiments/<name>/results/*.md, written by Sean)
 README.md         At a glance: rules, interfaces, architecture
 MILESTONES.md     Plan and checkpoints
@@ -56,7 +58,7 @@ The harness must run any experiment that provides these, without knowing its phy
 
 - A **config** (YAML) naming: the design file it implements, the topology, model name, agent roles, each role's system-prompt file and tool list, the task messages, limits (turns, timeouts, output caps, budgets, resubmissions) and sandbox resources.
 - **Prompt files** referenced by the config (plain text, loaded verbatim except for `{name}` placeholders from a fixed list of config values — see `prompt_values` in `harness/config.py`; anything else in braces stops the run).
-- A **submission model**: a Pydantic `BaseModel` subclass, referenced by import path in the config, used as the `submit_result` input schema.
+- A **submission model**: a Pydantic `BaseModel` subclass, referenced by import path in the config, used as the `submit_result` input schema. Fields whose values must come from the agent's own printed output are marked `Annotated[..., Traceable()]` (`harness/markers.py`); the marker never appears in the schema the agent sees.
 - Optionally, **sanity checks**: a function referenced by import path that takes a validated submission, the task and (by keyword, `accepted`) the agent's earlier accepted submissions, and returns a list of problems (empty = accepted).
 - An **analysis entry point**, referenced by import path, that the harness calls after a run with the accepted submissions and, by keyword, `agents` (every configured agent with its end status and whether it has an accepted submission), and writes into `runs/index.jsonl`. The harness never imports it before or during a run, and nothing it returns is ever shown to an agent. It returns `estimate` and `passed` (required) and should return `n_graded` and `graded` (agent ids), which the harness checks against the accepted submissions and records as `analysis_coverage`.
 
