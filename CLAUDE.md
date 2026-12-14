@@ -33,8 +33,9 @@ docker/           Dockerfile and launcher.py for the sandbox image
 runs/             Run outputs only
 measurements/     After-run measurements of finished runs, written only by tools/ (provenance/<run id>.json); never edited by hand
 tests/            Tests; tests/fixtures/toy_sum/ is the toy experiment for harness work
-tools/            Not harness (never imported by it): results.py makes results-record stubs and RESULTS.md; provenance.py traces submitted values to the agent's printed output
+tools/            Not harness (never imported by it): results.py makes results-record stubs and RESULTS.md; provenance.py traces submitted values to the agent's printed output; table.py reads finished runs into tables for notebooks
 RESULTS.md        Generated index of results records (experiments/<name>/results/*.md, written by Sean)
+notebooks/        Sean's scratch notebooks (git-ignored): for looking only; numbers in a results record come from committed scripts
 README.md         At a glance: rules, interfaces, architecture
 MILESTONES.md     Plan and checkpoints
 LESSONS.md        Meta-lessons about running agent experiments

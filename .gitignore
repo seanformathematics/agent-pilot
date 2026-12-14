@@ -17,5 +17,9 @@ harness/TODO.md
 experiments/TODO.md
 seans-notes/
 
+# Scratch notebooks: for looking at data; never the source of a reported number
+notebooks/
+.ipynb_checkpoints/
+
 # Run reports: derived views, regenerated on demand by harness/report.py
 reports/

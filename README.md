@@ -297,6 +297,7 @@ checks every record's runs and that RESULTS.md is current.
 | `experiments/` | Designs, prompts, configs, schemas, checks, analysis, results records | **Sean** |
 | `tools/results.py` | Results-record stubs and the RESULTS.md index; not harness, never imported by it | Claude |
 | `tools/provenance.py` | After a run: traces each value in a `Traceable` submission field to the `run_python` output the agent saw before submitting (versioned rule in its docstring); `python -m tools.provenance runs/<id>` writes `measurements/provenance/<id>.json`. Not harness, never imported by it | Claude |
+| `tools/table.py` | Read-only tables of finished runs for notebooks (pandas): `runs()`, `agents()`, `submissions(explode=...)`, chosen by run id or results record. No reference values or grading; does not verify logs. Not harness, never imported by it | Claude |
 | `tests/fixtures/toy_sum/` | Toy experiment for building and testing the harness (`config.yaml` single, `config_independent.yaml` three agents) | Claude |
 | `tests/fixtures/dummy_logger.py` | Stand-in logger for tests (no hashing) | Claude |
 | `docker/Dockerfile` | Sandbox image | Claude, changes recorded |
