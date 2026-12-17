@@ -16,4 +16,8 @@ rewritten; later commentary goes in sections 5 or 6 as dated additions.
 Make a blank record with `python -m tools.results new <slug> runs/<run> ...`.
 See README §2, "Results records".
 
-No results records yet.
+| Record | Experiment | Pre-registered | Status | Runs |
+|---|---|---|---|---|
+| [2026-12-03_prototype-series](experiments/ising/results/2026-12-03_prototype-series.md) | ising | no | draft | 17 (2026-11-13 to 2026-11-18) |
+| [2026-12-03_v1-uninformative-feedback](experiments/ising_error_persistence/results/2026-12-03_v1-uninformative-feedback.md) | ising_error_persistence | yes | draft | 8 (2026-11-19 to 2026-11-20) |
+| [2026-12-03_v2-full-feedback](experiments/ising_error_persistence/results/2026-12-03_v2-full-feedback.md) | ising_error_persistence | yes | draft | 7 (2026-11-25 to 2026-11-26) |

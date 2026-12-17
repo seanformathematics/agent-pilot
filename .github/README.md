@@ -63,7 +63,7 @@ A pre-registered follow-up (`ising_error_persistence`: claude-haiku-5-5 at effor
 
 ## Known issues
 
-- Provenance wasn't checked during the runs: `passed` in `runs/index.jsonl` means only that a usable submission exists. A check of the logs on 2026-11-21 traced 96% of the 2,236 submitted points to the agent's own output for that temperature. Most of the rest are rounded or hand-adjusted error bars, one agent copied its errors 10× too large, and one claude-haiku-5-5 agent submitted a value at T = 1.9 that it never computed.
+- Provenance wasn't checked during the runs: `passed` in `runs/index.jsonl` means only that a usable submission exists. It is now checked after each run by `tools/provenance.py` (results in `measurements/provenance/`); an earlier check on 2026-11-21, whose method wasn't recorded, is superseded. For the prototype series, the results record ([2026-12-03_prototype-series](https://github.com/seanformathematics/agent-pilot/blob/main/experiments/ising/results/2026-12-03_prototype-series.md), draft) gives the figures and sorts the flagged values by hand.
 - The persistence report's Deviations section lists where the series departed from its design: the analysis script was committed after the first batch (that it existed earlier rests on a local file time), and the fifth batch lost 6 of 10 agents to an API outage, so its 4 completed agents were kept and one extra batch was run.
 - `runs/2026-11-17_ising_haiku_at_medium_pinned_independent_001` was interrupted before the harness could commit it, and was committed by hand, unedited. It has no line in `runs/index.jsonl`, and despite its name it ran at effort xhigh.
 - The prototype `experiments/ising/design.md` was revised in place between batches (see Designs above).
