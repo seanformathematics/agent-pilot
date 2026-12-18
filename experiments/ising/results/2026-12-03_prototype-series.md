@@ -5,7 +5,7 @@ design: experiments/ising/design.md
 design_sha256: mixed
 preregistered: false
 created: 2026-12-03
-status: draft
+status: final
 runs:
   - 2026-11-13_ising_prototype_single_001
   - 2026-11-14_ising_sonnet_independent_independent_001
