@@ -3,7 +3,9 @@
     python -m experiments.ising.results.flagged_kinds experiments/ising/results/2026-12-03_prototype-series.md
 
 Source of the "Flagged error values by kind" table in the prototype-series
-record (section 3.2). Reads runs/ and measurements/provenance/ only; writes
+record (section 3.2), and of the count of values traced (3.2 and 4): a value
+counts as traced if the provenance tool matched it exactly, rounded or
+truncated in what the agent saw. Reads runs/ and measurements/provenance/ only; writes
 nothing.
 
 Written by Claude (Opus 5.5) on 2026-12-17 at Sean's request, replacing an
@@ -197,6 +199,17 @@ def sort_record(record_path: Path) -> list[dict]:
     return rows
 
 
+def traced_counts(record_path: Path) -> dict[str, int]:
+    """How many values of the record's runs the provenance tool matched, by kind."""
+    counts = defaultdict(int)
+    for run_id in runs_in_record(record_path):
+        report = json.loads((ROOT / "measurements" / "provenance" / f"{run_id}.json").read_text())
+        for kinds in report["summary"].values():
+            for kind, n in kinds.items():
+                counts[kind] += n
+    return dict(counts)
+
+
 def agents_by_model(rows: list[dict]) -> str:
     """'15 (13 Sonnet, 1 Haiku, 1 Opus)': distinct agents, most common model first."""
     agents = {(r["run"], r["agent"]): r["model"] for r in rows}
@@ -219,6 +232,11 @@ def ratio_range(rows: list[dict]) -> str:
 
 
 def main(record_path: str) -> None:
+    counts = traced_counts(Path(record_path))
+    total = sum(counts.values())
+    traced = sum(counts.get(k, 0) for k in ("exact", "rounded", "truncated"))
+    print(f"Values traced: {traced:,} of {total:,} ({traced / total:.1%}); by kind {counts}\n")
+
     rows = sort_record(Path(record_path))
     by_kind = defaultdict(list)
     for row in rows:
